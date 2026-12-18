@@ -19,6 +19,8 @@ _dwmapi = ctypes.windll.dwmapi
 _DWMWA_EXTENDED_FRAME_BOUNDS = 9
 
 _user32.GetForegroundWindow.restype = wintypes.HWND
+_user32.GetSystemMetrics.argtypes = [ctypes.c_int]
+_user32.GetSystemMetrics.restype = ctypes.c_int
 _user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 _user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
 _user32.GetWindowRect.restype = wintypes.BOOL
@@ -72,6 +74,28 @@ def capture_active_window(exclude_pid: int | None = None) -> Image.Image | None:
         return None
     left, top, right, bottom = _frame_bounds(hwnd)
     width, height = right - left, bottom - top
+    if width <= 0 or height <= 0:
+        return None
+    with mss.mss() as sct:
+        raw = sct.grab({"left": left, "top": top, "width": width, "height": height})
+    return Image.frombytes("RGB", (raw.width, raw.height), raw.rgb)
+
+
+def virtual_screen_rect() -> tuple[int, int, int, int]:
+    """全モニタを含む仮想スクリーンの (左, 上, 幅, 高さ)。範囲選択オーバーレイのサイズに使う。"""
+    gsm = _user32.GetSystemMetrics
+    # SM_XVIRTUALSCREEN=76, SM_YVIRTUALSCREEN=77, SM_CXVIRTUALSCREEN=78, SM_CYVIRTUALSCREEN=79
+    return (int(gsm(76)), int(gsm(77)), int(gsm(78)), int(gsm(79)))
+
+
+def normalize_rect(x0: int, y0: int, x1: int, y1: int) -> tuple[int, int, int, int]:
+    """ドラッグの2点から (左, 上, 幅, 高さ) を作る（向きに依らず正の幅/高さ）。純粋関数。"""
+    left, top = min(x0, x1), min(y0, y1)
+    return left, top, abs(x1 - x0), abs(y1 - y0)
+
+
+def capture_region(left: int, top: int, width: int, height: int) -> Image.Image | None:
+    """画面上の矩形（スクリーン絶対座標）だけを撮る。幅/高さが無効なら None。"""
     if width <= 0 or height <= 0:
         return None
     with mss.mss() as sct:

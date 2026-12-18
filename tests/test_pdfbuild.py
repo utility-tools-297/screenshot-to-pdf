@@ -6,7 +6,15 @@ import pytest
 from PIL import Image
 
 from screenshot_to_pdf.config import PAGE_FIT_A4, PAGE_ORIGINAL
-from screenshot_to_pdf.pdfbuild import images_to_pdf
+from screenshot_to_pdf.pdfbuild import ensure_pdf_name, images_to_pdf
+
+
+def test_ensure_pdf_name() -> None:
+    assert ensure_pdf_name("report") == "report.pdf"
+    assert ensure_pdf_name("report.pdf") == "report.pdf"
+    assert ensure_pdf_name("report.PDF") == "report.PDF"  # 既に .pdf 相当なら残す
+    assert ensure_pdf_name("   ") == "capture.pdf"
+    assert ensure_pdf_name("a/b:c*?") == "a_b_c__.pdf"  # 使えない文字は _ に
 
 
 def _img(size: tuple[int, int], color: tuple[int, int, int]) -> Image.Image:

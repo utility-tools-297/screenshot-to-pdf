@@ -6,11 +6,26 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from PIL import Image
 
 from screenshot_to_pdf.config import PAGE_FIT_A4
+
+# ファイル名に使えない文字（Windows）。
+_INVALID_NAME = re.compile(r'[\\/:*?"<>|]')
+
+
+def ensure_pdf_name(name: str) -> str:
+    """ユーザー入力のファイル名を安全な .pdf 名に整える（空なら capture.pdf）。"""
+    base = _INVALID_NAME.sub("_", name.strip())
+    if not base:
+        base = "capture"
+    if not base.lower().endswith(".pdf"):
+        base += ".pdf"
+    return base
+
 
 # A4 のインチ寸法（210mm × 297mm）。
 _A4_W_IN = 210.0 / 25.4
