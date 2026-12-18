@@ -1,0 +1,42 @@
+# プロジェクトの身分（配布名・バージョン・実行に必要な依存）
+[project]
+name = "screenshot-to-pdf"
+version = "0.1.0"
+requires-python = ">=3.12"
+# 実行に必要な外部ライブラリ。GUI は標準の tkinter（追加不要）。
+dependencies = [
+  "mss>=9.0",       # 画面の矩形キャプチャ
+  "keyboard>=0.13", # グローバルホットキー
+  "Pillow>=10.0",   # 画像処理と PDF 書き出し
+]
+# 前面ウィンドウの取得・プロセス/DPI 判定は Windows 標準の ctypes で行う（追加依存なし）。
+
+# これがあると uv がこのプロジェクトをパッケージとして editable install する（＝どこからでも import 可）
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# パッケージの場所を明示
+[tool.hatch.build.targets.wheel]
+packages = ["src/screenshot_to_pdf"]
+
+# 開発時だけ必要な道具（uv add --dev で追加）
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.4", "mypy>=1.10"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "RUF", "DTZ"]
+# 日本語全角のコメント・文字列は RUF001/002/003（紛らわしい Unicode）を誤検出するため無視する。
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
