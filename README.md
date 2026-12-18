@@ -42,6 +42,7 @@ screenshot-to-pdf/
 ├─ docs/design.md   # 設計メモ
 ├─ CONCEPT.md       # 構想
 ├─ SETUP.md         # セットアップ・実行手順
+├─ LICENSE          # MIT License
 └─ pyproject.toml
 ```
 
@@ -52,3 +53,7 @@ screenshot-to-pdf/
 最大ページ数（`auto_max_pages`）・終端判定しきい値（`similarity_threshold`）、PDF の体裁（`page`＝
 `fit-a4` / `original`）・解像度（`dpi`）、既定の保存先（`output_dir`）を変更できる。送りキーと描画待ちは
 操作バーの UI からも変更できる。
+
+## ライセンス・免責
+
+MIT License（[LICENSE](LICENSE)）。個人用に作ったツールで、無保証（AS IS）。利用は自己責任で行うこと。
